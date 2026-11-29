@@ -166,8 +166,7 @@ def assign_smooth_weights(arm_obj, meshes):
         # to the head; the long hanging rear panel uses its dedicated cape chain.
         if obj.name in {"tripo_part_7", "tripo_part_0", "tripo_part_5"}:
             group = obj.vertex_groups.new(name="Head")
-            group.add(list(range(len(obj.data.vertices))),
-                      [1.0] * len(obj.data.vertices), "REPLACE")
+            group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
             group_map[obj.name] = {"mode": "rigid_head", "vertices": len(obj.data.vertices)}
             mod = obj.modifiers.new(name="NightDude_Skin", type="ARMATURE")
             mod.object = arm_obj
@@ -224,7 +223,13 @@ def assign_smooth_weights(arm_obj, meshes):
                 continue
             weights = np.concatenate((w1[idx1], w2[idx2]))
             group = obj.vertex_groups.new(name=name)
-            group.add(indices.tolist(), weights.astype(float).tolist(), "REPLACE")
+            # Blender's VertexGroup.add accepts one scalar weight per batch.
+            # Quantize to 0.001 so thousands of vertices can be assigned in
+            # one call while retaining smooth joint blending.
+            weights_q = np.clip(np.round(weights, 3), 0.001, 1.0)
+            for weight in np.unique(weights_q):
+                selected = indices[weights_q == weight]
+                group.add(selected.tolist(), float(weight), "REPLACE")
             obj_groups[name] = len(indices)
 
         # The construction above assigns the nearest bone to every vertex.
