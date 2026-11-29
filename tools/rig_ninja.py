@@ -166,8 +166,16 @@ def assign_smooth_weights(arm_obj, meshes):
         # to the head; the long hanging rear panel uses its dedicated cape chain.
         if obj.name in {"tripo_part_7", "tripo_part_0", "tripo_part_5"}:
             group = obj.vertex_groups.new(name="Head")
-            group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+            group.add(list(range(len(obj.data.vertices))),
+                      [1.0] * len(obj.data.vertices), "REPLACE")
             group_map[obj.name] = {"mode": "rigid_head", "vertices": len(obj.data.vertices)}
+            mod = obj.modifiers.new(name="NightDude_Skin", type="ARMATURE")
+            mod.object = arm_obj
+            mod.use_vertex_groups = True
+            mod.use_bone_envelopes = False
+            mod.use_deform_preserve_volume = True
+            obj.parent = arm_obj
+            obj.matrix_parent_inverse = arm_obj.matrix_world.inverted()
             continue
 
         pts = np.empty((len(obj.data.vertices), 3), dtype=np.float64)
@@ -219,12 +227,6 @@ def assign_smooth_weights(arm_obj, meshes):
             group.add(indices.tolist(), weights.astype(float).tolist(), "REPLACE")
             obj_groups[name] = len(indices)
 
-        obj_map = obj.vertex_groups.get("Head")
-        # Guard: every vertex must have at least one valid deform influence.
-        weighted = np.zeros(len(pts), dtype=bool)
-        for group in obj.vertex_groups:
-            for element in group.index:
-                pass
         # The construction above assigns the nearest bone to every vertex.
         group_map[obj.name] = {"mode": "segment_distance", "vertices": len(pts),
                                "groups": len(obj_groups)}
@@ -316,10 +318,10 @@ def build_animations(arm_obj, scene):
                 ("LowerLeg.R", (0, 1, 0), 27.0 * max(0.0, -s)),
                 ("Foot.L", (0, 1, 0), 10.0 * s - 5.0 * max(0.0, s)),
                 ("Foot.R", (0, 1, 0), -10.0 * s - 5.0 * max(0.0, -s)),
-                ("UpperArm.L", (0, 1, 0), 18.0 * s),
-                ("UpperArm.R", (0, 1, 0), -18.0 * s),
-                ("LowerArm.L", (0, 1, 0), 12.0 + 10.0 * max(0.0, -s)),
-                ("LowerArm.R", (0, 1, 0), 12.0 + 10.0 * max(0.0, s)),
+                ("UpperArm.L", (0, 0, 1), 18.0 * s),
+                ("UpperArm.R", (0, 0, 1), -18.0 * s),
+                ("LowerArm.L", (0, 0, 1), 12.0 + 10.0 * max(0.0, -s)),
+                ("LowerArm.R", (0, 0, 1), 12.0 + 10.0 * max(0.0, s)),
                 ("CapeRoot", (0, 1, 0), 4.0 * s),
                 ("CapeMid", (0, 1, 0), 7.0 * s + 1.5 * c),
                 ("CapeTip", (0, 1, 0), 10.0 * s + 2.0 * c),
@@ -341,10 +343,10 @@ def build_animations(arm_obj, scene):
                 ("LowerLeg.R", (0, 1, 0), 56.0 * max(0.0, -s)),
                 ("Foot.L", (0, 1, 0), 18.0 * s - 8.0 * max(0.0, s)),
                 ("Foot.R", (0, 1, 0), -18.0 * s - 8.0 * max(0.0, -s)),
-                ("UpperArm.L", (0, 1, 0), 31.0 * s),
-                ("UpperArm.R", (0, 1, 0), -31.0 * s),
-                ("LowerArm.L", (0, 1, 0), 24.0 + 18.0 * max(0.0, -s)),
-                ("LowerArm.R", (0, 1, 0), 24.0 + 18.0 * max(0.0, s)),
+                ("UpperArm.L", (0, 0, 1), 31.0 * s),
+                ("UpperArm.R", (0, 0, 1), -31.0 * s),
+                ("LowerArm.L", (0, 0, 1), 24.0 + 18.0 * max(0.0, -s)),
+                ("LowerArm.R", (0, 0, 1), 24.0 + 18.0 * max(0.0, s)),
                 ("CapeRoot", (0, 1, 0), 7.0 * s),
                 ("CapeMid", (0, 1, 0), 12.0 * s + 2.5 * c),
                 ("CapeTip", (0, 1, 0), 18.0 * s + 3.5 * c),
