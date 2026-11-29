@@ -463,16 +463,21 @@ def main():
     archive = pathlib.Path(args.archive).resolve()
     output = pathlib.Path(args.output).resolve()
     report_path = pathlib.Path(args.report).resolve()
-    temp_dir = pathlib.Path(bpy.app.tempdir) / "nightdude_source"
+    # Reset Blender before extraction: read_factory_settings may clean its own
+    # managed temp directory, so keep the unpacked source alongside the output.
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    temp_dir = (output.parent / "_nightdude_source").resolve()
     temp_dir.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(archive) as zf:
         zf.extractall(temp_dir)
-    source_glb = temp_dir / "source" / "nightdude.glb"
+    source_glb = (temp_dir / "source" / "nightdude.glb").resolve()
     if not source_glb.is_file():
         raise FileNotFoundError(f"Expected source GLB was not found: {source_glb}")
+    if source_glb.stat().st_size < 20:
+        raise RuntimeError(f"Source GLB is unexpectedly small: {source_glb}")
 
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    print(f"Importing source character from {source_glb} ({source_glb.stat().st_size:,} bytes)")
     bpy.ops.import_scene.gltf(filepath=str(source_glb))
     meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     if not meshes:
