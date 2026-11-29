@@ -1,7 +1,7 @@
 {
   "source": "assets/ninja.zip :: source/nightdude.glb",
-  "output": "/home/runner/work/exo/exo/build/nightdude-rigged.glb",
-  "size_bytes": 102076368,
+  "output": "build/nightdude-rigged.glb",
+  "size_bytes": 49569356,
   "gltf_version": 2,
   "mesh_objects": 11,
   "mesh_primitives": 11,
@@ -11,15 +11,18 @@
   "animations": [
     {
       "name": "IDLE",
-      "channels": 75
+      "channels": 18,
+      "duration_seconds": 2.0
     },
     {
       "name": "WALK",
-      "channels": 75
+      "channels": 18,
+      "duration_seconds": 1.0
     },
     {
       "name": "RUN",
-      "channels": 75
+      "channels": 18,
+      "duration_seconds": 0.6667
     }
   ],
   "expected_clips": [
@@ -131,5 +134,17 @@
     "IDLE": 2.0,
     "WALK": 1.0,
     "RUN": 0.667
-  }
+  },
+  "raw_size_bytes": 102076368,
+  "size_reduction_percent": 51.44,
+  "mesh_count": 11,
+  "vertex_count": 1303516,
+  "triangle_count": 436150,
+  "textures": 33,
+  "materials": 11,
+  "extensions_used": [
+    "KHR_mesh_quantization",
+    "KHR_texture_transform"
+  ],
+  "validated_after_optimization": true
 }
