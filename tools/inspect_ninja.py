@@ -82,3 +82,5 @@ def main():
     (out / "model-inspection.txt").write_text(report, encoding="utf-8")
     print(report)
 
+if __name__ == "__main__":
+    main()
