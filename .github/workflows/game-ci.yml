@@ -1,0 +1,53 @@
+name: Sanctum Game CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.js"
+      - "assets/nightdude-rigged.glb"
+      - ".github/workflows/game-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify the character asset is bundled
+        shell: bash
+        run: |
+          test -d dist
+          find dist -type f -name '*.glb' -size +1M | grep -q .
+          test -s dist/index.html
+          echo "Build output:"
+          du -sh dist
+          find dist -maxdepth 2 -type f -printf '%p %k KB\n' | sort
+
+      - name: Upload playable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: exo-sanctum-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
