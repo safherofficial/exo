@@ -67,10 +67,15 @@ def main():
         ""
     ]
     for obj in meshes:
+        obj_points = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+        obj_min = Vector((min(v[i] for v in obj_points) for i in range(3)))
+        obj_max = Vector((max(v[i] for v in obj_points) for i in range(3)))
+        obj_center = (obj_min + obj_max) * 0.5
         lines.append(
-            f"{obj.name}: verts={len(obj.data.vertices)} faces={len(obj.data.polygons)} "
-            f"location=({obj.location.x:.4f},{obj.location.y:.4f},{obj.location.z:.4f}) "
-            f"dimensions=({obj.dimensions.x:.4f},{obj.dimensions.y:.4f},{obj.dimensions.z:.4f}) "
+            f"{obj.name}: center=({obj_center.x:.4f},{obj_center.y:.4f},{obj_center.z:.4f}) "
+            f"bounds=({obj_min.x:.4f},{obj_min.y:.4f},{obj_min.z:.4f}).."
+            f"({obj_max.x:.4f},{obj_max.y:.4f},{obj_max.z:.4f}) "
+            f"verts={len(obj.data.vertices)} faces={len(obj.data.polygons)} "
             f"materials={[m.name if m else None for m in obj.data.materials]}"
         )
     report = "\n".join(lines)
@@ -85,6 +90,8 @@ def main():
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("InspectionWorld")
     scene.world.color = (0.055, 0.055, 0.065)
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "Medium High Contrast"
