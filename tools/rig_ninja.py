@@ -282,12 +282,9 @@ def create_animation(arm_obj, scene, name, frame_count, pose_fn):
         hips.location = hips_up_local * pose.get("bob", 0.0)
         hips.keyframe_insert(data_path="location", frame=frame, group="Hips")
 
-    # Smooth, stable curves with no overshoot at the loop seam.
-    for fcurve in action.fcurves:
-        for point in fcurve.keyframe_points:
-            point.interpolation = "BEZIER"
-            point.handle_left_type = "AUTO_CLAMPED"
-            point.handle_right_type = "AUTO_CLAMPED"
+    # Blender 5 stores channels in layered/slotted actions rather than the
+    # legacy Action.fcurves collection. Keyframe insertion uses Bezier curves
+    # by default; keep that native representation for the glTF exporter.
 
     action["loop"] = True
     action["clip_name"] = name
