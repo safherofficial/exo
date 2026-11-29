@@ -429,8 +429,8 @@ function buildSanctum() {
 
   // Perimeter walls, with the southern entrance kept open for a clear start view.
   box(scene, 36, 8.5, 0.9, darkStone, [0, 4.15, -14.1]);
-  box(scene, 36, 8.5, 0.9, darkStone, [-20, 4.15, 0], { castShadow: false });
-  box(scene, 36, 8.5, 0.9, darkStone, [20, 4.15, 0], { castShadow: false });
+  box(scene, 0.9, 8.5, 28, darkStone, [-18.1, 4.15, 0], { castShadow: false });
+  box(scene, 0.9, 8.5, 28, darkStone, [18.1, 4.15, 0], { castShadow: false });
   box(scene, 13, 8.5, 0.9, darkStone, [-11.5, 4.15, 14.1]);
   box(scene, 13, 8.5, 0.9, darkStone, [11.5, 4.15, 14.1]);
 
