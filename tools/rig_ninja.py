@@ -366,7 +366,7 @@ def build_animations(arm_obj, scene):
     for action in actions:
         track = arm_obj.animation_data.nla_tracks.new()
         track.name = action.name
-        strip = track.strips.new(action.name, 1.0, action)
+        strip = track.strips.new(action.name, 1, action)
         strip.action_frame_start = action.frame_range[0]
         strip.action_frame_end = action.frame_range[1]
         strip.blend_type = "REPLACE"
