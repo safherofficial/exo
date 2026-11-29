@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/rig-ninja.yml"
       - "tools/rig_ninja.py"
+      - "tools/validate_rigged_glb.py"
       - "assets/ninja.zip"
   workflow_dispatch:
 
@@ -26,8 +27,13 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y blender python3-numpy
 
+      - name: Install gltfpack optimizer
+        run: npm install --global gltfpack@1.3.0
+
       - name: Validate script syntax
-        run: python3 -m py_compile tools/rig_ninja.py
+        run: |
+          python3 -m py_compile tools/rig_ninja.py tools/validate_rigged_glb.py
+          gltfpack --help >/dev/null
 
       - name: Build skinned character and locomotion animations
         env:
@@ -36,8 +42,22 @@ jobs:
           mkdir -p build
           blender --background --python tools/rig_ninja.py -- \
             --archive assets/ninja.zip \
-            --output build/nightdude-rigged.glb \
+            --output build/nightdude-rigged-raw.glb \
             --report build/nightdude-rig-report.json
+
+      - name: Optimize GLB data layout and quantize geometry
+        run: |
+          RAW_SIZE=$(stat -c%s build/nightdude-rigged-raw.glb)
+          gltfpack \
+            -i build/nightdude-rigged-raw.glb \
+            -o build/nightdude-rigged.glb \
+            -kn -km -ke
+          python3 tools/validate_rigged_glb.py \
+            --glb build/nightdude-rigged.glb \
+            --report build/nightdude-rig-report.json \
+            --raw-size "$RAW_SIZE"
+          rm build/nightdude-rigged-raw.glb
+          echo "Optimized GLB size: $(stat -c%s build/nightdude-rigged.glb) bytes"
 
       - name: Upload rigged GLB and validation report
         uses: actions/upload-artifact@v4
@@ -59,5 +79,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/nightdude-rigged.glb assets/nightdude-rig-report.json
-          git commit -m "feat: add rigged NightDude GLB with idle walk run"
+          git commit -m "perf: optimize rigged NightDude GLB for runtime"
           git push
