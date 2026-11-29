@@ -1,0 +1,135 @@
+{
+  "source": "assets/ninja.zip :: source/nightdude.glb",
+  "output": "/home/runner/work/exo/exo/build/nightdude-rigged.glb",
+  "size_bytes": 102076368,
+  "gltf_version": 2,
+  "mesh_objects": 11,
+  "mesh_primitives": 11,
+  "skinned_primitives": 11,
+  "skins": 1,
+  "joint_count": 25,
+  "animations": [
+    {
+      "name": "IDLE",
+      "channels": 75
+    },
+    {
+      "name": "WALK",
+      "channels": 75
+    },
+    {
+      "name": "RUN",
+      "channels": 75
+    }
+  ],
+  "expected_clips": [
+    "IDLE",
+    "WALK",
+    "RUN"
+  ],
+  "missing_clips": [],
+  "fps": 24,
+  "source_forward_axis": "+X",
+  "root_origin": "floor",
+  "source_geometry_preserved": true,
+  "source_bounds": {
+    "min": [
+      -0.19545,
+      -0.197159,
+      -0.499969
+    ],
+    "max": [
+      0.19545,
+      0.197159,
+      0.5
+    ]
+  },
+  "source_height": 0.999969,
+  "bone_names": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "Shoulder.L",
+    "UpperArm.L",
+    "LowerArm.L",
+    "Hand.L",
+    "Shoulder.R",
+    "UpperArm.R",
+    "LowerArm.R",
+    "Hand.R",
+    "CapeRoot",
+    "CapeMid",
+    "CapeTip",
+    "UpperLeg.L",
+    "LowerLeg.L",
+    "Foot.L",
+    "Toe.L",
+    "UpperLeg.R",
+    "LowerLeg.R",
+    "Foot.R",
+    "Toe.R"
+  ],
+  "bone_count": 25,
+  "weight_assignment": {
+    "tripo_part_0": {
+      "mode": "rigid_head",
+      "vertices": 2287
+    },
+    "tripo_part_1": {
+      "mode": "segment_distance",
+      "vertices": 46159,
+      "groups": 4
+    },
+    "tripo_part_10": {
+      "mode": "segment_distance",
+      "vertices": 20330,
+      "groups": 4
+    },
+    "tripo_part_2": {
+      "mode": "segment_distance",
+      "vertices": 5688,
+      "groups": 3
+    },
+    "tripo_part_3": {
+      "mode": "segment_distance",
+      "vertices": 716,
+      "groups": 2
+    },
+    "tripo_part_4": {
+      "mode": "segment_distance",
+      "vertices": 13997,
+      "groups": 4
+    },
+    "tripo_part_5": {
+      "mode": "rigid_head",
+      "vertices": 744
+    },
+    "tripo_part_6": {
+      "mode": "segment_distance",
+      "vertices": 33961,
+      "groups": 16
+    },
+    "tripo_part_7": {
+      "mode": "rigid_head",
+      "vertices": 54220
+    },
+    "tripo_part_8": {
+      "mode": "segment_distance",
+      "vertices": 62716,
+      "groups": 15
+    },
+    "tripo_part_9": {
+      "mode": "segment_distance",
+      "vertices": 10110,
+      "groups": 7
+    }
+  },
+  "clip_durations_seconds": {
+    "IDLE": 2.0,
+    "WALK": 1.0,
+    "RUN": 0.667
+  }
+}
