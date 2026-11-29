@@ -22,14 +22,14 @@ jobs:
       - name: Install Blender and Python runtime dependencies
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y blender python3-numpy
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri xvfb
 
       - name: Inspect and render source character
         env:
           PYTHONPATH: /usr/lib/python3/dist-packages
         run: |
           mkdir -p inspection
-          blender --background --python tools/inspect_ninja.py -- --archive assets/ninja.zip --output inspection
+          xvfb-run -a blender --background --python tools/inspect_ninja.py -- --archive assets/ninja.zip --output inspection
 
       - name: Upload inspection results
         uses: actions/upload-artifact@v4
