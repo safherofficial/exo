@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0b1017" />
+    <meta name="description" content="Explore the Sanctum — a refined pixel-art 3D world." />
+    <title>EXO — The Sanctum</title>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="Three-dimensional Sanctum game world"></canvas>
+
+      <div id="loading" class="loading-screen">
+        <div class="loading-mark">EXO</div>
+        <div class="loading-title">THE SANCTUM</div>
+        <div class="loading-line"><span id="loading-progress"></span></div>
+        <p id="loading-copy">Preparing the world…</p>
+      </div>
+
+      <section id="intro" class="intro-screen is-hidden">
+        <div class="intro-eyebrow"><span class="eyebrow-dot"></span> A PLACE BETWEEN WORLDS</div>
+        <h1>THE<br /><em>SANCTUM</em></h1>
+        <p class="intro-copy">A quiet place. Ancient stone. A light that remembers.</p>
+        <button id="enter-world" class="enter-button" type="button">
+          <span>ENTER THE SANCTUM</span><b>↗</b>
+        </button>
+        <div class="intro-note">A SMALL WORLD TO WANDER</div>
+      </section>
+
+      <section id="hud" class="hud is-hidden" aria-live="polite">
+        <div class="hud-brand">
+          <div class="brand-mark">EXO<span> / </span>01</div>
+          <div class="brand-sub">THE SANCTUM</div>
+        </div>
+
+        <div class="hud-location">
+          <span class="location-kicker">CURRENT LOCATION</span>
+          <strong id="location-name">THE INNER HALL</strong>
+        </div>
+
+        <div class="hud-status">
+          <span class="status-orb"></span>
+          <span id="status-copy">THE CANDLES ARE LISTENING</span>
+        </div>
+
+        <div class="hud-controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span>
+          <span><kbd>SHIFT</kbd> RUN</span>
+          <span><kbd>MOUSE</kbd> ORBIT</span>
+          <span><kbd>SCROLL</kbd> ZOOM</span>
+        </div>
+
+        <div class="hud-footer">
+          <span>NO MAP. NO RUSH.</span>
+          <span id="fps-readout">60 FPS</span>
+        </div>
+      </section>
+
+      <div id="toast" class="toast is-hidden">THE LIGHT HAS FOUND ITS WAY</div>
+      <div id="error-panel" class="error-panel is-hidden"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
