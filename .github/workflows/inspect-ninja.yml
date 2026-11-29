@@ -19,12 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender and Python runtime dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y blender python3-numpy
 
       - name: Inspect and render source character
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: |
           mkdir -p inspection
           blender --background --python tools/inspect_ninja.py -- --archive assets/ninja.zip --output inspection
