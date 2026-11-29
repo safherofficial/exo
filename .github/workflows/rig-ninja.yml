@@ -33,7 +33,7 @@ jobs:
       - name: Validate script syntax
         run: |
           python3 -m py_compile tools/rig_ninja.py tools/validate_rigged_glb.py
-          gltfpack --help >/dev/null
+          command -v gltfpack
 
       - name: Build skinned character and locomotion animations
         env:
