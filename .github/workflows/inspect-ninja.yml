@@ -1,0 +1,91 @@
+name: Inspect Ninja Asset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-ninja.yml"
+      - "assets/ninja.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inspect archive and embedded 3D assets
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, struct, zipfile
+
+          archive = pathlib.Path("assets/ninja.zip")
+          out = pathlib.Path("inspection")
+          out.mkdir(exist_ok=True)
+          lines = [
+              f"Archive: {archive}",
+              f"Archive size: {archive.stat().st_size:,} bytes",
+              ""
+          ]
+
+          with zipfile.ZipFile(archive) as z:
+              infos = sorted(z.infolist(), key=lambda i: i.filename.lower())
+              lines.append(f"Entries: {len(infos)}")
+              for info in infos:
+                  lines.append(f"{info.file_size:>12,} bytes  {info.filename}")
+              lines.append("")
+
+              for info in infos:
+                  name = info.filename.lower()
+                  if info.is_dir():
+                      continue
+                  if name.endswith(".glb"):
+                      data = z.read(info)
+                      lines.append(f"--- GLB: {info.filename} ({len(data):,} bytes) ---")
+                      if len(data) >= 20 and data[:4] == b"glTF":
+                          version, total = struct.unpack_from("<II", data, 4)
+                          chunk_len, chunk_type = struct.unpack_from("<I4s", data, 12)
+                          if chunk_type == b"JSON":
+                              doc = json.loads(data[20:20+chunk_len].decode("utf-8"))
+                              lines.append(f"glTF version: {version}; declared length: {total:,}")
+                              lines.append("Scene nodes:")
+                              for i, node in enumerate(doc.get("nodes", [])):
+                                  lines.append(f"  node[{i}] name={node.get('name')} mesh={node.get('mesh')} children={node.get('children', [])}")
+                              lines.append("Meshes:")
+                              for i, mesh in enumerate(doc.get("meshes", [])):
+                                  prims = mesh.get("primitives", [])
+                                  lines.append(f"  mesh[{i}] name={mesh.get('name')} primitives={len(prims)}")
+                                  for j, p in enumerate(prims):
+                                      lines.append(f"    primitive[{j}] attributes={list(p.get('attributes', {}).keys())} mode={p.get('mode', 4)}")
+                              lines.append(f"Materials: {len(doc.get('materials', []))}")
+                              for i, mat in enumerate(doc.get("materials", [])):
+                                  lines.append(f"  material[{i}] {mat.get('name')}")
+                              lines.append(f"Skins: {len(doc.get('skins', []))}")
+                              for i, skin in enumerate(doc.get("skins", [])):
+                                  lines.append(f"  skin[{i}] joints={len(skin.get('joints', []))} skeleton={skin.get('skeleton')}")
+                              lines.append(f"Animations: {len(doc.get('animations', []))}")
+                              for i, anim in enumerate(doc.get("animations", [])):
+                                  lines.append(f"  animation[{i}] {anim.get('name')} channels={len(anim.get('channels', []))}")
+                              lines.append(f"Accessors: {len(doc.get('accessors', []))}; buffers: {len(doc.get('buffers', []))}")
+                          else:
+                              lines.append("GLB first chunk is not JSON.")
+                      else:
+                          lines.append("Invalid GLB header.")
+                      lines.append("")
+
+          (out / "ninja-inspection.txt").write_text("\n".join(lines), encoding="utf-8")
+          print("\n".join(lines))
+          PY
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-inspection
+          path: inspection/ninja-inspection.txt
+          if-no-files-found: error
+          retention-days: 7
