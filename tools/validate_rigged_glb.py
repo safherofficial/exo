@@ -54,17 +54,24 @@ def main():
 
     animation_report = []
     for animation in doc.get("animations", []):
-        end_time = 0.0
+        starts, ends = [], []
+        has_varying_time_track = False
         for sampler in animation.get("samplers", []):
             accessor = doc["accessors"][sampler["input"]]
-            if accessor.get("count", 0) < 2:
+            if accessor.get("count", 0) < 1:
                 raise RuntimeError(f"Animation {animation.get('name')} has an empty time track")
-            if accessor.get("max"):
-                end_time = max(end_time, float(accessor["max"][0]))
+            if accessor.get("min") and accessor.get("max"):
+                lo, hi = float(accessor["min"][0]), float(accessor["max"][0])
+                starts.append(lo)
+                ends.append(hi)
+                if accessor.get("count", 0) >= 2 and hi > lo:
+                    has_varying_time_track = True
+        if not has_varying_time_track:
+            raise RuntimeError(f"Animation {animation.get('name')} contains no timed motion")
         animation_report.append({
             "name": animation.get("name"),
             "channels": len(animation.get("channels", [])),
-            "duration_seconds": round(end_time, 4),
+            "duration_seconds": round(max(ends) - min(starts), 4) if starts and ends else 0.0,
         })
 
     vertex_count = sum(
