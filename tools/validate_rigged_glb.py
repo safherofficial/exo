@@ -51,7 +51,7 @@ def read_glb(path):
 
     bin_header = 20 + json_length
     bin_length, bin_type = struct.unpack_from("<I4s", raw, bin_header)
-    if bin_type != b"BIN\\x00":
+    if bin_type != b"BIN\x00":
         raise RuntimeError("GLB binary chunk is missing")
     binary = raw[bin_header + 8:bin_header + 8 + bin_length]
     return raw, doc, binary
