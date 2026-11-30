@@ -263,6 +263,27 @@ def validate_animations(doc, binary):
                         f"expected negative lift rotation"
                     )
 
+            # Both upper-arm swing and elbow flexion should move in the
+            # character's sagittal plane, not twist around the vertical axis.
+            # In the Y-up glTF coordinate system, Blender's source +Y axis
+            # maps to glTF Z for this rig.
+            for side in ("L", "R"):
+                for bone_name in ("UpperArm", "LowerArm"):
+                    outputs = channels[(f"{bone_name}.{side}", "rotation")]
+                    reference = outputs[0]
+                    vectors = np.array([
+                        quaternion_rotvec(quaternion_multiply(q, quaternion_conjugate(reference)))
+                        for q in outputs
+                    ])
+                    energy = float(np.sum(vectors * vectors))
+                    sagittal_energy = float(np.sum(vectors[:, 2] * vectors[:, 2]))
+                    alignment = sagittal_energy / max(energy, 1e-12)
+                    if energy < 1e-4 or alignment < 0.90:
+                        raise RuntimeError(
+                            f"{name} {bone_name}.{side} is not swinging in the gait plane "
+                            f"(alignment={alignment:.3f})"
+                        )
+
         reports.append(summary)
 
     return reports
@@ -323,8 +344,16 @@ def validate_skin_weights(doc, binary):
         raise RuntimeError(f"Expected 11 skinned mesh parts, found {len(mesh_parts)}")
 
     forbidden = {
+        "tripo_part_3": {
+            "Hips", "Spine", "Chest", "UpperLeg.L", "LowerLeg.L",
+            "UpperLeg.R", "LowerLeg.R", "CapeRoot", "CapeMid", "CapeTip",
+        },
         "tripo_part_4": {"CapeRoot", "CapeMid", "CapeTip"},
-        "tripo_part_6": {"CapeRoot", "CapeMid", "CapeTip"},
+        "tripo_part_6": {
+            "CapeRoot", "CapeMid", "CapeTip",
+            "UpperArm.L", "LowerArm.L", "Hand.L",
+            "UpperArm.R", "LowerArm.R", "Hand.R",
+        },
         "tripo_part_8": {
             "UpperLeg.L", "LowerLeg.L", "Foot.L", "Toe.L",
             "UpperLeg.R", "LowerLeg.R", "Foot.R", "Toe.R",
