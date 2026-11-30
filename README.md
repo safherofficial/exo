@@ -41,3 +41,18 @@ The playable character is loaded from `assets/nightdude-rigged.glb`. Its IDLE, W
 - Delta-time movement, collision circles and world bounds.
 - Static architecture and repeated props are created procedurally; no external environment assets or database are required.
 - The model remains a skinned GLB; the visual treatment is applied at runtime rather than destructively altering the source asset.
+
+## GitHub Pages test environment
+
+The project is published to GitHub Pages for browser testing while development is in progress.
+
+- **Test URL:** https://safherofficial.github.io/exo/
+- **Deployment source:** the `main` branch, built with Vite and deployed by GitHub Actions.
+- **Automatic updates:** pushes to game source, the character asset, or build configuration trigger a new Pages deployment.
+- **Production hosting:** Vercel is intentionally deferred until the game is finished.
+
+The Vite build uses a relative asset base (`./`) so scripts, styles and the rigged GLB resolve correctly under the repository subpath.
+
+### One-time repository setting
+
+In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. The workflow at `.github/workflows/pages.yml` then builds and publishes the game automatically. Check the **Actions** tab for build and deployment status.
