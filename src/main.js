@@ -565,6 +565,7 @@ function buildSanctum() {
     const brazier = new THREE.Group();
     brazier.position.set(x, 0, -5.3);
     scene.add(brazier);
+    collisionBodies.push({ x, z: -5.3, radius: 0.78 });
     cylinder(brazier, 0.54, 0.65, 0.18, brass, [0, 0.1, 0], 8);
     cylinder(brazier, 0.22, 0.32, 1.0, trim, [0, 0.68, 0], 8);
     cylinder(brazier, 0.58, 0.22, 0.2, brass, [0, 1.28, 0], 8);
