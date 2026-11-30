@@ -85,25 +85,25 @@
         {
           "node": "UpperArm.L",
           "path": "rotation",
-          "variation": 0.344292,
+          "variation": 0.344317,
           "samples": 31
         },
         {
           "node": "LowerArm.L",
           "path": "rotation",
-          "variation": 0.154952,
+          "variation": 0.154926,
           "samples": 31
         },
         {
           "node": "UpperArm.R",
           "path": "rotation",
-          "variation": 0.344337,
+          "variation": 0.344356,
           "samples": 31
         },
         {
           "node": "LowerArm.R",
           "path": "rotation",
-          "variation": 0.154913,
+          "variation": 0.154954,
           "samples": 31
         },
         {
@@ -195,25 +195,25 @@
         {
           "node": "UpperArm.L",
           "path": "rotation",
-          "variation": 0.541085,
+          "variation": 0.541062,
           "samples": 21
         },
         {
           "node": "LowerArm.L",
           "path": "rotation",
-          "variation": 0.314169,
+          "variation": 0.314153,
           "samples": 21
         },
         {
           "node": "UpperArm.R",
           "path": "rotation",
-          "variation": 0.54107,
+          "variation": 0.541078,
           "samples": 21
         },
         {
           "node": "LowerArm.R",
           "path": "rotation",
-          "variation": 0.314188,
+          "variation": 0.314114,
           "samples": 21
         },
         {
@@ -438,48 +438,32 @@
       "vertices": 33961,
       "groups": [
         "Chest",
-        "Hand.L",
-        "Hand.R",
         "Hips",
-        "LowerArm.L",
-        "LowerArm.R",
         "LowerLeg.L",
         "LowerLeg.R",
         "Spine",
-        "UpperArm.L",
-        "UpperArm.R",
         "UpperLeg.L",
         "UpperLeg.R"
       ],
       "group_vertex_counts": {
-        "Hips": 12278,
-        "Spine": 7059,
-        "Chest": 1312,
-        "UpperArm.L": 1572,
-        "LowerArm.L": 3985,
-        "Hand.L": 4077,
-        "UpperArm.R": 2124,
-        "LowerArm.R": 4613,
-        "Hand.R": 2710,
-        "UpperLeg.L": 6948,
-        "LowerLeg.L": 2238,
-        "UpperLeg.R": 8514,
-        "LowerLeg.R": 3500
+        "Hips": 19154,
+        "Spine": 12110,
+        "Chest": 3543,
+        "UpperLeg.L": 10838,
+        "LowerLeg.L": 4164,
+        "UpperLeg.R": 10956,
+        "LowerLeg.R": 4454
       },
       "allowed_bones": [
         "Chest",
         "Foot.L",
         "Foot.R",
-        "Hand.L",
-        "Hand.R",
         "Hips",
-        "LowerArm.L",
-        "LowerArm.R",
         "LowerLeg.L",
         "LowerLeg.R",
         "Spine",
-        "UpperArm.L",
-        "UpperArm.R",
+        "Toe.L",
+        "Toe.R",
         "UpperLeg.L",
         "UpperLeg.R"
       ]
@@ -627,7 +611,7 @@
       "max_foot_contact_correction": 0.0
     }
   ],
-  "raw_size_bytes": 102076228,
+  "raw_size_bytes": 102076368,
   "size_reduction_percent": 51.44,
   "mesh_count": 11,
   "vertex_count": 1303516,
@@ -697,19 +681,13 @@
       "vertices": 182404,
       "max_weight_sum_error": 0.0,
       "active_joint_weight_totals": {
-        "Hips": 33473.027,
-        "Spine": 21341.671,
-        "Chest": 3141.216,
-        "UpperArm.L": 4144.518,
-        "LowerArm.L": 11249.173,
-        "Hand.L": 16839.31,
-        "UpperArm.R": 5767.569,
-        "LowerArm.R": 13456.376,
-        "Hand.R": 8863.055,
-        "UpperLeg.L": 24280.847,
-        "LowerLeg.L": 5202.518,
-        "UpperLeg.R": 26218.435,
-        "LowerLeg.R": 8426.286
+        "Hips": 50327.392,
+        "Spine": 33981.957,
+        "Chest": 8503.616,
+        "UpperLeg.L": 36415.859,
+        "LowerLeg.L": 10053.031,
+        "UpperLeg.R": 32305.231,
+        "LowerLeg.R": 10816.914
       }
     },
     "tripo_part_7": {
