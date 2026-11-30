@@ -11,18 +11,267 @@
   "animations": [
     {
       "name": "IDLE",
+      "duration_seconds": 2.0,
       "channels": 18,
-      "duration_seconds": 2.0
+      "dynamic_tracks": [
+        {
+          "node": "Hips",
+          "path": "translation",
+          "variation": 0.00225,
+          "samples": 61
+        },
+        {
+          "node": "Chest",
+          "path": "rotation",
+          "variation": 0.013978,
+          "samples": 61
+        },
+        {
+          "node": "Head",
+          "path": "rotation",
+          "variation": 0.024537,
+          "samples": 61
+        },
+        {
+          "node": "CapeRoot",
+          "path": "rotation",
+          "variation": 0.026186,
+          "samples": 61
+        },
+        {
+          "node": "CapeMid",
+          "path": "rotation",
+          "variation": 0.046789,
+          "samples": 61
+        },
+        {
+          "node": "CapeTip",
+          "path": "rotation",
+          "variation": 0.080212,
+          "samples": 61
+        }
+      ],
+      "max_loop_seam_error": 0.0
     },
     {
       "name": "WALK",
+      "duration_seconds": 1.0,
       "channels": 18,
-      "duration_seconds": 1.0
+      "dynamic_tracks": [
+        {
+          "node": "Hips",
+          "path": "translation",
+          "variation": 0.048922,
+          "samples": 31
+        },
+        {
+          "node": "Hips",
+          "path": "rotation",
+          "variation": 0.031008,
+          "samples": 31
+        },
+        {
+          "node": "Spine",
+          "path": "rotation",
+          "variation": 0.031008,
+          "samples": 31
+        },
+        {
+          "node": "Chest",
+          "path": "rotation",
+          "variation": 0.034427,
+          "samples": 31
+        },
+        {
+          "node": "UpperArm.L",
+          "path": "rotation",
+          "variation": 0.344292,
+          "samples": 31
+        },
+        {
+          "node": "LowerArm.L",
+          "path": "rotation",
+          "variation": 0.154952,
+          "samples": 31
+        },
+        {
+          "node": "UpperArm.R",
+          "path": "rotation",
+          "variation": 0.344337,
+          "samples": 31
+        },
+        {
+          "node": "LowerArm.R",
+          "path": "rotation",
+          "variation": 0.154913,
+          "samples": 31
+        },
+        {
+          "node": "CapeRoot",
+          "path": "rotation",
+          "variation": 0.077473,
+          "samples": 31
+        },
+        {
+          "node": "CapeMid",
+          "path": "rotation",
+          "variation": 0.173099,
+          "samples": 31
+        },
+        {
+          "node": "CapeTip",
+          "path": "rotation",
+          "variation": 0.261958,
+          "samples": 31
+        },
+        {
+          "node": "UpperLeg.L",
+          "path": "rotation",
+          "variation": 0.482069,
+          "samples": 31
+        },
+        {
+          "node": "LowerLeg.L",
+          "path": "rotation",
+          "variation": 0.533683,
+          "samples": 31
+        },
+        {
+          "node": "Foot.L",
+          "path": "rotation",
+          "variation": 0.172175,
+          "samples": 31
+        },
+        {
+          "node": "UpperLeg.R",
+          "path": "rotation",
+          "variation": 0.482038,
+          "samples": 31
+        },
+        {
+          "node": "LowerLeg.R",
+          "path": "rotation",
+          "variation": 0.533698,
+          "samples": 31
+        },
+        {
+          "node": "Foot.R",
+          "path": "rotation",
+          "variation": 0.172154,
+          "samples": 31
+        }
+      ],
+      "max_loop_seam_error": 1.15e-05
     },
     {
       "name": "RUN",
+      "duration_seconds": 0.66667,
       "channels": 18,
-      "duration_seconds": 0.6667
+      "dynamic_tracks": [
+        {
+          "node": "Hips",
+          "path": "translation",
+          "variation": 0.024,
+          "samples": 21
+        },
+        {
+          "node": "Hips",
+          "path": "rotation",
+          "variation": 0.034938,
+          "samples": 21
+        },
+        {
+          "node": "Spine",
+          "path": "rotation",
+          "variation": 0.027966,
+          "samples": 21
+        },
+        {
+          "node": "Chest",
+          "path": "rotation",
+          "variation": 0.066298,
+          "samples": 21
+        },
+        {
+          "node": "UpperArm.L",
+          "path": "rotation",
+          "variation": 0.541085,
+          "samples": 21
+        },
+        {
+          "node": "LowerArm.L",
+          "path": "rotation",
+          "variation": 0.314169,
+          "samples": 21
+        },
+        {
+          "node": "UpperArm.R",
+          "path": "rotation",
+          "variation": 0.54107,
+          "samples": 21
+        },
+        {
+          "node": "LowerArm.R",
+          "path": "rotation",
+          "variation": 0.314188,
+          "samples": 21
+        },
+        {
+          "node": "CapeRoot",
+          "path": "rotation",
+          "variation": 0.122164,
+          "samples": 21
+        },
+        {
+          "node": "CapeMid",
+          "path": "rotation",
+          "variation": 0.253667,
+          "samples": 21
+        },
+        {
+          "node": "CapeTip",
+          "path": "rotation",
+          "variation": 0.375224,
+          "samples": 21
+        },
+        {
+          "node": "UpperLeg.L",
+          "path": "rotation",
+          "variation": 0.680692,
+          "samples": 21
+        },
+        {
+          "node": "LowerLeg.L",
+          "path": "rotation",
+          "variation": 1.047214,
+          "samples": 21
+        },
+        {
+          "node": "Foot.L",
+          "path": "rotation",
+          "variation": 0.314179,
+          "samples": 21
+        },
+        {
+          "node": "UpperLeg.R",
+          "path": "rotation",
+          "variation": 0.680692,
+          "samples": 21
+        },
+        {
+          "node": "LowerLeg.R",
+          "path": "rotation",
+          "variation": 1.047232,
+          "samples": 21
+        },
+        {
+          "node": "Foot.R",
+          "path": "rotation",
+          "variation": 0.314161,
+          "samples": 21
+        }
+      ],
+      "max_loop_seam_error": 1.15e-05
     }
   ],
   "expected_clips": [
@@ -84,27 +333,101 @@
     "tripo_part_1": {
       "mode": "segment_distance",
       "vertices": 46159,
-      "groups": 4
+      "groups": [
+        "CapeMid",
+        "CapeRoot",
+        "CapeTip",
+        "Chest"
+      ],
+      "group_vertex_counts": {
+        "Chest": 700,
+        "CapeRoot": 20157,
+        "CapeMid": 26631,
+        "CapeTip": 20310
+      },
+      "allowed_bones": [
+        "CapeMid",
+        "CapeRoot",
+        "CapeTip",
+        "Chest"
+      ]
     },
     "tripo_part_10": {
       "mode": "segment_distance",
       "vertices": 20330,
-      "groups": 4
+      "groups": [
+        "Foot.L",
+        "LowerLeg.L",
+        "Toe.L",
+        "UpperLeg.L"
+      ],
+      "group_vertex_counts": {
+        "UpperLeg.L": 9449,
+        "LowerLeg.L": 18375,
+        "Foot.L": 9398,
+        "Toe.L": 1949
+      },
+      "allowed_bones": [
+        "Foot.L",
+        "LowerLeg.L",
+        "Toe.L",
+        "UpperLeg.L"
+      ]
     },
     "tripo_part_2": {
       "mode": "segment_distance",
       "vertices": 5688,
-      "groups": 3
+      "groups": [
+        "Foot.R",
+        "LowerLeg.R",
+        "Toe.R"
+      ],
+      "group_vertex_counts": {
+        "LowerLeg.R": 3806,
+        "Foot.R": 5688,
+        "Toe.R": 1882
+      },
+      "allowed_bones": [
+        "Foot.R",
+        "LowerLeg.R",
+        "Toe.R"
+      ]
     },
     "tripo_part_3": {
       "mode": "segment_distance",
       "vertices": 716,
-      "groups": 2
+      "groups": [
+        "LowerArm.R",
+        "UpperArm.R"
+      ],
+      "group_vertex_counts": {
+        "UpperArm.R": 716,
+        "LowerArm.R": 716
+      },
+      "allowed_bones": [
+        "LowerArm.R",
+        "UpperArm.R"
+      ]
     },
     "tripo_part_4": {
       "mode": "segment_distance",
       "vertices": 13997,
-      "groups": 4
+      "groups": [
+        "Foot.R",
+        "LowerLeg.R",
+        "UpperLeg.R"
+      ],
+      "group_vertex_counts": {
+        "UpperLeg.R": 7660,
+        "LowerLeg.R": 13997,
+        "Foot.R": 4706
+      },
+      "allowed_bones": [
+        "Foot.R",
+        "LowerLeg.R",
+        "Toe.R",
+        "UpperLeg.R"
+      ]
     },
     "tripo_part_5": {
       "mode": "rigid_head",
@@ -113,7 +436,53 @@
     "tripo_part_6": {
       "mode": "segment_distance",
       "vertices": 33961,
-      "groups": 16
+      "groups": [
+        "Chest",
+        "Hand.L",
+        "Hand.R",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "LowerLeg.L",
+        "LowerLeg.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R",
+        "UpperLeg.L",
+        "UpperLeg.R"
+      ],
+      "group_vertex_counts": {
+        "Hips": 12278,
+        "Spine": 7059,
+        "Chest": 1312,
+        "UpperArm.L": 1572,
+        "LowerArm.L": 3985,
+        "Hand.L": 4077,
+        "UpperArm.R": 2124,
+        "LowerArm.R": 4613,
+        "Hand.R": 2710,
+        "UpperLeg.L": 6948,
+        "LowerLeg.L": 2238,
+        "UpperLeg.R": 8514,
+        "LowerLeg.R": 3500
+      },
+      "allowed_bones": [
+        "Chest",
+        "Foot.L",
+        "Foot.R",
+        "Hand.L",
+        "Hand.R",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "LowerLeg.L",
+        "LowerLeg.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R",
+        "UpperLeg.L",
+        "UpperLeg.R"
+      ]
     },
     "tripo_part_7": {
       "mode": "rigid_head",
@@ -122,12 +491,75 @@
     "tripo_part_8": {
       "mode": "segment_distance",
       "vertices": 62716,
-      "groups": 15
+      "groups": [
+        "CapeRoot",
+        "Chest",
+        "Hand.L",
+        "Head",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "Neck",
+        "Shoulder.L",
+        "Shoulder.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R"
+      ],
+      "group_vertex_counts": {
+        "Hips": 2799,
+        "Spine": 11984,
+        "Chest": 14791,
+        "Neck": 10207,
+        "Head": 7199,
+        "Shoulder.L": 15718,
+        "UpperArm.L": 23631,
+        "LowerArm.L": 10411,
+        "Hand.L": 2567,
+        "Shoulder.R": 5256,
+        "UpperArm.R": 6065,
+        "LowerArm.R": 894,
+        "CapeRoot": 3837
+      },
+      "allowed_bones": [
+        "CapeRoot",
+        "Chest",
+        "Hand.L",
+        "Hand.R",
+        "Head",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "Neck",
+        "Shoulder.L",
+        "Shoulder.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R"
+      ]
     },
     "tripo_part_9": {
       "mode": "segment_distance",
       "vertices": 10110,
-      "groups": 7
+      "groups": [
+        "Chest",
+        "Hand.L",
+        "Hips",
+        "LowerArm.L",
+        "Shoulder.L",
+        "Spine",
+        "UpperArm.L"
+      ],
+      "group_vertex_counts": {
+        "Hips": 218,
+        "Spine": 1092,
+        "Chest": 575,
+        "Shoulder.L": 2253,
+        "UpperArm.L": 8505,
+        "LowerArm.L": 4949,
+        "Hand.L": 263
+      },
+      "allowed_bones": "all_deform_bones"
     }
   },
   "clip_durations_seconds": {
@@ -135,11 +567,191 @@
     "WALK": 1.0,
     "RUN": 0.667
   },
-  "raw_size_bytes": 102076368,
+  "animation_rig_audit": [
+    {
+      "name": "IDLE",
+      "animated_bones": [
+        "CapeMid",
+        "CapeRoot",
+        "CapeTip",
+        "Chest",
+        "Head"
+      ],
+      "foot_contact_lock": false,
+      "max_foot_contact_correction": 0.0
+    },
+    {
+      "name": "WALK",
+      "animated_bones": [
+        "CapeMid",
+        "CapeRoot",
+        "CapeTip",
+        "Chest",
+        "Foot.L",
+        "Foot.R",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "LowerLeg.L",
+        "LowerLeg.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R",
+        "UpperLeg.L",
+        "UpperLeg.R"
+      ],
+      "foot_contact_lock": true,
+      "max_foot_contact_correction": 0.05026
+    },
+    {
+      "name": "RUN",
+      "animated_bones": [
+        "CapeMid",
+        "CapeRoot",
+        "CapeTip",
+        "Chest",
+        "Foot.L",
+        "Foot.R",
+        "Hips",
+        "LowerArm.L",
+        "LowerArm.R",
+        "LowerLeg.L",
+        "LowerLeg.R",
+        "Spine",
+        "UpperArm.L",
+        "UpperArm.R",
+        "UpperLeg.L",
+        "UpperLeg.R"
+      ],
+      "foot_contact_lock": false,
+      "max_foot_contact_correction": 0.0
+    }
+  ],
+  "raw_size_bytes": 102076228,
   "size_reduction_percent": 51.44,
   "mesh_count": 11,
   "vertex_count": 1303516,
   "triangle_count": 436150,
+  "skin_weight_audit": {
+    "tripo_part_0": {
+      "vertices": 9292,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Head": 9292.0
+      }
+    },
+    "tripo_part_1": {
+      "vertices": 237601,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Chest": 1462.565,
+        "CapeRoot": 76163.455,
+        "CapeMid": 82036.737,
+        "CapeTip": 77938.243
+      }
+    },
+    "tripo_part_10": {
+      "vertices": 102417,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "UpperLeg.L": 20904.694,
+        "LowerLeg.L": 52459.188,
+        "Foot.L": 24005.6,
+        "Toe.L": 5047.518
+      }
+    },
+    "tripo_part_2": {
+      "vertices": 28272,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "LowerLeg.R": 9116.239,
+        "Foot.R": 14568.353,
+        "Toe.R": 4587.408
+      }
+    },
+    "tripo_part_3": {
+      "vertices": 2439,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "UpperArm.R": 1202.204,
+        "LowerArm.R": 1236.796
+      }
+    },
+    "tripo_part_4": {
+      "vertices": 69263,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "UpperLeg.R": 16837.984,
+        "LowerLeg.R": 42091.176,
+        "Foot.R": 10333.839
+      }
+    },
+    "tripo_part_5": {
+      "vertices": 2762,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Head": 2762.0
+      }
+    },
+    "tripo_part_6": {
+      "vertices": 182404,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Hips": 33473.027,
+        "Spine": 21341.671,
+        "Chest": 3141.216,
+        "UpperArm.L": 4144.518,
+        "LowerArm.L": 11249.173,
+        "Hand.L": 16839.31,
+        "UpperArm.R": 5767.569,
+        "LowerArm.R": 13456.376,
+        "Hand.R": 8863.055,
+        "UpperLeg.L": 24280.847,
+        "LowerLeg.L": 5202.518,
+        "UpperLeg.R": 26218.435,
+        "LowerLeg.R": 8426.286
+      }
+    },
+    "tripo_part_7": {
+      "vertices": 285327,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Head": 285327.0
+      }
+    },
+    "tripo_part_8": {
+      "vertices": 334080,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Hips": 7509.776,
+        "Spine": 32030.682,
+        "Chest": 40221.855,
+        "Neck": 28032.071,
+        "Head": 20549.545,
+        "Shoulder.L": 40719.314,
+        "UpperArm.L": 77003.278,
+        "LowerArm.L": 27807.004,
+        "Hand.L": 6712.082,
+        "Shoulder.R": 13505.655,
+        "UpperArm.R": 23587.647,
+        "LowerArm.R": 1642.627,
+        "CapeRoot": 14758.463
+      }
+    },
+    "tripo_part_9": {
+      "vertices": 49659,
+      "max_weight_sum_error": 0.0,
+      "active_joint_weight_totals": {
+        "Hips": 541.737,
+        "Spine": 3930.969,
+        "Chest": 1735.294,
+        "Shoulder.L": 4535.184,
+        "UpperArm.L": 25393.796,
+        "LowerArm.L": 12923.353,
+        "Hand.L": 598.667
+      }
+    }
+  },
   "textures": 33,
   "materials": 11,
   "extensions_used": [
