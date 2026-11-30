@@ -364,7 +364,7 @@ def create_animation(arm_obj, scene, name, frame_count, pose_fn, meshes=None, fo
     return action
 
 
-def build_animations(arm_obj, scene):
+def build_animations(arm_obj, scene, meshes):
     def idle(phase):
         s = math.sin(phase)
         return {
@@ -385,7 +385,7 @@ def build_animations(arm_obj, scene):
             # Vertical position is corrected from the evaluated stance shoe
             # after posing, not guessed from a sine wave.
             "bob": 0.0,
-            "stance": "R" if s >= 0.0 else "L",
+            "stance": "R" if (s >= 0.0 or phase >= 2.0 * math.pi - 1e-6) else "L",
             "rotations": [
                 ("Hips", (0, 1, 0), 1.8 * s),
                 ("Spine", (0, 1, 0), -1.8 * s),
