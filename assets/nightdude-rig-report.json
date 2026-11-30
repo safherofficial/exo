@@ -85,7 +85,7 @@
         {
           "node": "UpperArm.L",
           "path": "rotation",
-          "variation": 0.344317,
+          "variation": 0.344292,
           "samples": 31
         },
         {
@@ -97,7 +97,7 @@
         {
           "node": "UpperArm.R",
           "path": "rotation",
-          "variation": 0.344356,
+          "variation": 0.344337,
           "samples": 31
         },
         {
@@ -195,7 +195,7 @@
         {
           "node": "UpperArm.L",
           "path": "rotation",
-          "variation": 0.541062,
+          "variation": 0.541085,
           "samples": 21
         },
         {
@@ -207,7 +207,7 @@
         {
           "node": "UpperArm.R",
           "path": "rotation",
-          "variation": 0.541078,
+          "variation": 0.54107,
           "samples": 21
         },
         {
