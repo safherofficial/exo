@@ -799,6 +799,7 @@ function loadCharacter() {
         playerVisual.add(gltf.scene);
         playerRoot.add(playerVisual);
         playerRoot.position.set(0, 0, 9);
+        playerRoot.rotation.y = Math.PI;
         scene.add(playerRoot);
 
         prepareCharacterMaterials(gltf.scene);
