@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   rig:
@@ -79,5 +80,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/nightdude-rigged.glb assets/nightdude-rig-report.json
-          git commit -m "perf: optimize rigged NightDude GLB for runtime"
+          git commit -m "fix: rebuild NightDude rig and locomotion animations"
           git push
+
+      # A push made with GITHUB_TOKEN does not start other workflows.
+      # Dispatch Pages explicitly after the new GLB is committed.
+      - name: Publish updated rig to GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
