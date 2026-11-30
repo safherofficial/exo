@@ -17,6 +17,30 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 
+# Meshes exported by the source character are separate anatomical pieces.
+# Restricting ambiguous garments/armor to the correct chain avoids the
+# nearest-bone heuristic binding a shin to the cape or a tunic to the thighs.
+PART_BONE_LIMITS = {
+    "tripo_part_1": {"Chest", "CapeRoot", "CapeMid", "CapeTip"},
+    "tripo_part_2": {"LowerLeg.R", "Foot.R", "Toe.R"},
+    "tripo_part_3": {"UpperArm.R", "LowerArm.R"},
+    "tripo_part_4": {"UpperLeg.R", "LowerLeg.R", "Foot.R", "Toe.R"},
+    "tripo_part_6": {
+        "Hips", "Spine", "Chest",
+        "UpperArm.L", "LowerArm.L", "Hand.L",
+        "UpperArm.R", "LowerArm.R", "Hand.R",
+        "UpperLeg.L", "LowerLeg.L", "Foot.L",
+        "UpperLeg.R", "LowerLeg.R", "Foot.R",
+    },
+    "tripo_part_8": {
+        "Hips", "Spine", "Chest", "Neck", "Head", "CapeRoot",
+        "Shoulder.L", "UpperArm.L", "LowerArm.L", "Hand.L",
+        "Shoulder.R", "UpperArm.R", "LowerArm.R", "Hand.R",
+    },
+    "tripo_part_10": {"UpperLeg.L", "LowerLeg.L", "Foot.L", "Toe.L"},
+}
+
+
 def parse_args():
     import sys
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -182,12 +206,16 @@ def assign_smooth_weights(arm_obj, meshes):
             p = obj.matrix_world @ vert.co
             pts[i] = (p.x, p.y, p.z)
 
-        # If part_1 is the long rear cloth, score it primarily against the
-        # cape chain and chest. Other parts use the complete deform skeleton.
-        allowed = list(range(n_bones))
-        if obj.name == "tripo_part_1":
-            cape_names = {"Chest", "CapeRoot", "CapeMid", "CapeTip"}
-            allowed = [i for i, name in enumerate(names) if name in cape_names]
+        # Use semantic bone limits for meshes whose geometry overlaps
+        # multiple anatomical regions. Unconstrained meshes still use the
+        # nearest segment from the full deform skeleton.
+        constrained_names = PART_BONE_LIMITS.get(obj.name)
+        if constrained_names:
+            allowed = [i for i, name in enumerate(names) if name in constrained_names]
+            if not allowed:
+                raise RuntimeError(f"No valid deform bones for constrained mesh {obj.name}")
+        else:
+            allowed = list(range(n_bones))
 
         distances = np.empty((len(pts), len(allowed)), dtype=np.float64)
         for col, bone_index in enumerate(allowed):
@@ -232,9 +260,16 @@ def assign_smooth_weights(arm_obj, meshes):
                 group.add(selected.tolist(), float(weight), "REPLACE")
             obj_groups[name] = len(indices)
 
-        # The construction above assigns the nearest bone to every vertex.
-        group_map[obj.name] = {"mode": "segment_distance", "vertices": len(pts),
-                               "groups": len(obj_groups)}
+        # The construction above assigns every vertex to one or two nearby,
+        # anatomically allowed bones. Keep per-group coverage in the report
+        # so a bad binding is visible instead of hidden behind a group count.
+        group_map[obj.name] = {
+            "mode": "segment_distance",
+            "vertices": len(pts),
+            "groups": sorted(obj_groups),
+            "group_vertex_counts": obj_groups,
+            "allowed_bones": sorted(constrained_names) if constrained_names else "all_deform_bones",
+        }
 
         mod = obj.modifiers.new(name="NightDude_Skin", type="ARMATURE")
         mod.object = arm_obj
@@ -253,7 +288,19 @@ def axis_angle_for_bone(arm_obj, bone_name, world_axis, degrees):
     return Quaternion(local_axis.normalized(), math.radians(degrees))
 
 
-def create_animation(arm_obj, scene, name, frame_count, pose_fn):
+def evaluated_min_world_z(obj):
+    """Return the lowest evaluated (armature-deformed) vertex in world space."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        matrix_world = evaluated.matrix_world
+        return min((matrix_world @ vertex.co).z for vertex in mesh.vertices)
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def create_animation(arm_obj, scene, name, frame_count, pose_fn, meshes=None, foot_lock=False):
     action = bpy.data.actions.new(name=name)
     action.use_fake_user = True
     arm_obj.animation_data_create()
@@ -261,6 +308,13 @@ def create_animation(arm_obj, scene, name, frame_count, pose_fn):
 
     hips_up_local = (arm_obj.data.bones["Hips"].matrix_local.to_3x3().inverted()
                      @ Vector((0.0, 0.0, 1.0))).normalized()
+
+    mesh_by_name = {obj.name: obj for obj in (meshes or [])}
+    if foot_lock and not {"tripo_part_2", "tripo_part_10"}.issubset(mesh_by_name):
+        raise RuntimeError("WALK foot locking requires both sole meshes: tripo_part_2 and tripo_part_10")
+
+    animated_bones = set()
+    contact_corrections = []
 
     for frame in range(1, frame_count + 1):
         phase = 2.0 * math.pi * (frame - 1) / (frame_count - 1)
@@ -277,9 +331,25 @@ def create_animation(arm_obj, scene, name, frame_count, pose_fn):
             pb.rotation_mode = "QUATERNION"
             pb.rotation_quaternion = axis_angle_for_bone(arm_obj, bone_name, axis, angle)
             pb.keyframe_insert(data_path="rotation_quaternion", frame=frame, group=bone_name)
+            if abs(angle) > 1e-5:
+                animated_bones.add(bone_name)
 
         hips = arm_obj.pose.bones["Hips"]
-        hips.location = hips_up_local * pose.get("bob", 0.0)
+        bob = pose.get("bob", 0.0)
+        if foot_lock:
+            # Alternate the planted foot with the gait. The knee flexion is
+            # authored in the lift direction; this correction then keeps the
+            # stance shoe on the floor instead of letting the whole character
+            # float during the support phase.
+            stance = pose.get("stance", "R" if math.sin(phase) >= 0.0 else "L")
+            sole_name = "tripo_part_2" if stance == "R" else "tripo_part_10"
+            hips.location = (0.0, 0.0, 0.0)
+            bpy.context.view_layer.update()
+            sole_min_z = evaluated_min_world_z(mesh_by_name[sole_name])
+            correction = max(-0.06, min(0.06, -sole_min_z))
+            bob += correction
+            contact_corrections.append(abs(correction))
+        hips.location = hips_up_local * bob
         hips.keyframe_insert(data_path="location", frame=frame, group="Hips")
 
     # Blender 5 stores channels in layered/slotted actions rather than the
@@ -288,6 +358,9 @@ def create_animation(arm_obj, scene, name, frame_count, pose_fn):
 
     action["loop"] = True
     action["clip_name"] = name
+    action["animated_bones"] = json.dumps(sorted(animated_bones))
+    action["foot_contact_lock"] = bool(foot_lock)
+    action["max_foot_contact_correction"] = max(contact_corrections, default=0.0)
     return action
 
 
@@ -309,24 +382,29 @@ def build_animations(arm_obj, scene):
         s = math.sin(phase)
         c = math.cos(phase)
         return {
-            "bob": 0.014 * (0.5 - 0.5 * math.cos(2.0 * phase)),
+            # Vertical position is corrected from the evaluated stance shoe
+            # after posing, not guessed from a sine wave.
+            "bob": 0.0,
+            "stance": "R" if s >= 0.0 else "L",
             "rotations": [
-                ("Hips", (0, 1, 0), 1.2 * s),
-                ("Spine", (0, 1, 0), -1.4 * s),
-                ("Chest", (0, 0, 1), 2.4 * s),
-                ("UpperLeg.L", (0, 1, 0), -25.0 * s),
-                ("UpperLeg.R", (0, 1, 0), 25.0 * s),
-                ("LowerLeg.L", (0, 1, 0), 27.0 * max(0.0, s)),
-                ("LowerLeg.R", (0, 1, 0), 27.0 * max(0.0, -s)),
+                ("Hips", (0, 1, 0), 1.8 * s),
+                ("Spine", (0, 1, 0), -1.8 * s),
+                ("Chest", (0, 0, 1), 2.0 * s),
+                ("UpperLeg.L", (0, 1, 0), -28.0 * s),
+                ("UpperLeg.R", (0, 1, 0), 28.0 * s),
+                # Negative knee flexion lifts the swing foot. The previous
+                # positive sign extended the knee and made both shoes float.
+                ("LowerLeg.L", (0, 1, 0), -31.0 * max(0.0, s)),
+                ("LowerLeg.R", (0, 1, 0), -31.0 * max(0.0, -s)),
                 ("Foot.L", (0, 1, 0), 10.0 * s - 5.0 * max(0.0, s)),
                 ("Foot.R", (0, 1, 0), -10.0 * s - 5.0 * max(0.0, -s)),
-                ("UpperArm.L", (0, 0, 1), 18.0 * s),
-                ("UpperArm.R", (0, 0, 1), -18.0 * s),
-                ("LowerArm.L", (0, 0, 1), 12.0 + 10.0 * max(0.0, -s)),
-                ("LowerArm.R", (0, 0, 1), 12.0 + 10.0 * max(0.0, s)),
-                ("CapeRoot", (0, 1, 0), 4.0 * s),
-                ("CapeMid", (0, 1, 0), 7.0 * s + 1.5 * c),
-                ("CapeTip", (0, 1, 0), 10.0 * s + 2.0 * c),
+                ("UpperArm.L", (0, 0, 1), 20.0 * s),
+                ("UpperArm.R", (0, 0, 1), -20.0 * s),
+                ("LowerArm.L", (0, 0, 1), 12.0 + 9.0 * max(0.0, -s)),
+                ("LowerArm.R", (0, 0, 1), 12.0 + 9.0 * max(0.0, s)),
+                ("CapeRoot", (0, 1, 0), 4.5 * s),
+                ("CapeMid", (0, 1, 0), 8.0 * s + 1.8 * c),
+                ("CapeTip", (0, 1, 0), 12.0 * s + 2.8 * c),
             ],
         }
 
@@ -341,8 +419,8 @@ def build_animations(arm_obj, scene):
                 ("Chest", (0, 0, 1), 3.8 * s),
                 ("UpperLeg.L", (0, 1, 0), -39.0 * s),
                 ("UpperLeg.R", (0, 1, 0), 39.0 * s),
-                ("LowerLeg.L", (0, 1, 0), 56.0 * max(0.0, s)),
-                ("LowerLeg.R", (0, 1, 0), 56.0 * max(0.0, -s)),
+                ("LowerLeg.L", (0, 1, 0), -60.0 * max(0.0, s)),
+                ("LowerLeg.R", (0, 1, 0), -60.0 * max(0.0, -s)),
                 ("Foot.L", (0, 1, 0), 18.0 * s - 8.0 * max(0.0, s)),
                 ("Foot.R", (0, 1, 0), -18.0 * s - 8.0 * max(0.0, -s)),
                 ("UpperArm.L", (0, 0, 1), 31.0 * s),
@@ -356,9 +434,9 @@ def build_animations(arm_obj, scene):
         }
 
     actions = [
-        create_animation(arm_obj, scene, "IDLE", 49, idle),  # 2.0 s at 24 fps
-        create_animation(arm_obj, scene, "WALK", 25, walk),  # 1.0 s at 24 fps
-        create_animation(arm_obj, scene, "RUN", 17, run),    # 0.667 s at 24 fps
+        create_animation(arm_obj, scene, "IDLE", 49, idle, meshes=meshes),  # 2.0 s at 24 fps
+        create_animation(arm_obj, scene, "WALK", 25, walk, meshes=meshes, foot_lock=True),  # 1.0 s at 24 fps
+        create_animation(arm_obj, scene, "RUN", 17, run, meshes=meshes),    # 0.667 s at 24 fps
     ]
 
     # Store every clip as an independent NLA track for glTF export.
@@ -496,7 +574,7 @@ def main():
     scene = bpy.context.scene
     arm_obj, skeleton_info = build_skeleton(scene, meshes, original_lo, original_hi, z_shift)
     weight_report = assign_smooth_weights(arm_obj, meshes)
-    actions = build_animations(arm_obj, scene)
+    actions = build_animations(arm_obj, scene, meshes)
     validation_report = export_and_validate(arm_obj, meshes, output)
 
     validation_report.update({
@@ -509,6 +587,15 @@ def main():
         "bone_count": len(arm_obj.data.bones),
         "weight_assignment": weight_report,
         "clip_durations_seconds": {"IDLE": 2.0, "WALK": 1.0, "RUN": round(16 / 24, 3)},
+        "animation_rig_audit": [
+            {
+                "name": action.name,
+                "animated_bones": json.loads(action.get("animated_bones", "[]")),
+                "foot_contact_lock": bool(action.get("foot_contact_lock", False)),
+                "max_foot_contact_correction": round(float(action.get("max_foot_contact_correction", 0.0)), 5),
+            }
+            for action in actions
+        ],
     })
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(validation_report, indent=2), encoding="utf-8")
